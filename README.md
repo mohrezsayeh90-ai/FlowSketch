@@ -7,7 +7,9 @@ FlowSketch is a browser-based research application developed for a master's thes
 
 ## Web application
 
-The project is prepared for GitHub Pages at `https://mohrezsayeh90-ai.github.io/FlowSketch/`. This is the intended address pending deployment verification.
+Open [FlowSketch on GitHub Pages](https://mohrezsayeh90-ai.github.io/FlowSketch/).
+
+[QR PNG](sharing/FlowSketch-QR.png) · [QR SVG](sharing/FlowSketch-QR.svg) · [Academic sharing card](sharing/FlowSketch-Sharing-Card.png)
 
 ## Capabilities
 
@@ -35,7 +37,7 @@ Open [the application on localhost](http://127.0.0.1:8000/). The HTML bundles th
 - The wall-geometry model uses fitted channel walls and supports Reynolds numbers from 10 to 100. The experimental inlet model uses straight walls. FEM comparisons and benchmark scores apply to the particular geometry, sampling, and reference used.
 - Local experiment storage is browser- and origin-specific. Export experiments and data that you want to retain or move.
 
-Pre-deployment checks passed in desktop Chromium 156 and Chromium touch emulation at 390 × 844 and 820 × 1180. The checks exercised geometry drawing, field visualization, particle trajectories and magnetic steering, FEM comparison, selected benchmarks, Case Study Lab, and downloads. Other browser engines and physical mobile devices remain to be tested.
+On the public site, Chromium 159 passed 18 checks, including touch emulation at 390 × 844 and 820 × 1180. Firefox 153 and WebKit 26.5 passed core checks for inference and velocity and pressure visualization. The report lists the tested workflows and remaining compatibility limits. [Production verification report](VERIFICATION.md)
 
 ## Publish a future version
 
