@@ -32,8 +32,10 @@ Open [the application on localhost](http://127.0.0.1:8000/). The HTML bundles th
 
 - Use a current browser with JavaScript, WebAssembly, Canvas 2D, Blob URLs, and Web Workers enabled. Start with a current desktop Chromium-based browser. Browser policies that restrict inline scripts, WebAssembly, or Blob workers can prevent computation.
 - The initial HTML is 16.12 MB before transfer compression. Initial load, FEM solves, and multi-particle workloads depend on the device. Touch layouts are provided, and advanced comparisons are easier to inspect on a larger viewport.
-- The wall-geometry model is limited to the application's supported channel geometry and Reynolds-number range. The experimental inlet model uses straight walls. FEM comparisons and benchmark scores apply to the particular geometry, sampling, and reference used.
+- The wall-geometry model uses fitted channel walls and supports Reynolds numbers from 10 to 100. The experimental inlet model uses straight walls. FEM comparisons and benchmark scores apply to the particular geometry, sampling, and reference used.
 - Local experiment storage is browser- and origin-specific. Export experiments and data that you want to retain or move.
+
+Pre-deployment checks passed in desktop Chromium 156 and Chromium touch emulation at 390 × 844 and 820 × 1180. The checks exercised geometry drawing, field visualization, particle trajectories and magnetic steering, FEM comparison, selected benchmarks, Case Study Lab, and downloads. Other browser engines and physical mobile devices remain to be tested.
 
 ## Publish a future version
 
