@@ -1,0 +1,67 @@
+name: Verify FlowSketch Pages
+on:
+  push:
+    branches:
+      - pages-verification
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      SITE_URL: https://mohrezsayeh90-ai.github.io/FlowSketch/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser and QR tools
+        run: |
+          python -m pip install playwright==1.62.0 qrcode==8.3.1 Pillow zxing-cpp==3.2.2 CairoSVG
+          python -m playwright install --with-deps chromium firefox webkit
+      - name: Verify the public artifact and HTTPS redirect
+        run: |
+          mkdir -p verification-output
+          for attempt in {1..20}; do
+            if curl --silent --show-error --fail --max-time 25 "$SITE_URL" -o verification-output/published.html \
+              && cmp -s index.html verification-output/published.html; then
+              break
+            fi
+            sleep 7
+          done
+          cmp index.html verification-output/published.html
+          sha256sum index.html verification-output/published.html | tee verification-output/sha256.txt
+          curl --silent --show-error --fail --location --max-time 25 --output /dev/null \
+            --write-out '%{http_code} %{url_effective}\n' "${SITE_URL/https:/http:}" \
+            | tee verification-output/redirect.txt
+          grep -Fx "200 $SITE_URL" verification-output/redirect.txt
+      - name: Verify browsers and compare with local release
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 > /tmp/flowsketch-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          python verification/smoke.py http://127.0.0.1:8765/index.html --report verification-output/local.json
+          python verification/smoke.py "$SITE_URL" --report verification-output/public-chromium.json
+          for engine in firefox webkit; do
+            if ! python verification/smoke.py "$SITE_URL" --engine "$engine" --core-only --report "verification-output/public-$engine.json"; then
+              echo "::warning::$engine could not run the core browser checks"
+            fi
+          done
+          python verification/compare.py
+      - name: Generate and verify QR images
+        if: ${{ always() }}
+        run: |
+          cmp index.html verification-output/published.html
+          python verification/sharing.py "$SITE_URL" verification-output --sha256 "$(sha256sum index.html | cut -d ' ' -f 1)"
+      - name: Upload report and sharing files
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlowSketch-verification-and-QR
+          if-no-files-found: warn
+          path: |
+            verification-output/Report.json
+            verification-output/sha256.txt
+            verification-output/redirect.txt
+            verification-output/FlowSketch-*
